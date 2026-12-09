@@ -547,6 +547,12 @@ class PartObject(Entity):  # Элемент конструкции
         for child_link in parts.iterator():
             yield child_link
 
+    def check_before_delete(self):
+        """Метод проверки перед удалением. Дополняет родительский метод"""
+        if self.order_positions.filter(dlt_sess=0).count():  # Проверка неудаленных позиций заказа
+            raise SuspiciousOperation("Удаление невозможно: у заказа есть позиции")
+        super().check_before_delete()
+
     class Meta:
         verbose_name = "Объект конструкции"
         verbose_name_plural = "Объекты конструкции"
