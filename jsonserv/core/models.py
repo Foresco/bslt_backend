@@ -1,6 +1,6 @@
 import uuid  # Для генерации уникальных идентификаторов
 from copy import copy
-import datetime as dt # Для работы с датами по умолчанию
+import datetime as dt  # Для работы с датами по умолчанию
 from hashlib import md5
 from importlib import import_module
 from django.db import models
@@ -268,7 +268,6 @@ class FormField(RightMixin):  # Поля свойств в формах
                                   verbose_name='Имя, вызываемой при покидании поля')
     field_style = models.CharField(max_length=255, blank=True, null=True, default=None,
                                    verbose_name='Стиль оформления поля')
-    
 
     # hide_empty = models.BooleanField(default=False, blank=False, null=False, verbose_name="Скрывать если пусто")
     # vidget = models.CharField(max_length=20, null=True, blank=True, verbose_name='Виджет для заполнения',
@@ -637,14 +636,14 @@ class MenuItem(models.Model):  # Пункты меню
         # self.order_num = MenuItem._meta.get_field('order_num').get_default()  #Значение по умолчанию
         if not self.order_num:
             dc = MenuItem.objects.filter(parent=self.parent).aggregate(
-            order_num_max=models.Max('order_num'),
-            cnt=models.Count('order_num'))
+                order_num_max=models.Max('order_num'),
+                cnt=models.Count('order_num'))
             if dc['cnt']:
                 # Следующий порядковый номер
                 self.order_num = dc['order_num_max'] + 1
 
         super(MenuItem, self).save(*args, **kwargs)
-    
+
     @staticmethod
     def get_or_create_item(prop_dict):
         return MenuItem.objects.get_or_create(item_name=prop_dict['item_name'], defaults=prop_dict)
@@ -1060,7 +1059,7 @@ class Link(HistoryTrackingMixin):
             del kwargs['no_check']
         # Фиксация в истории изменений родителя
         self.parent.edt_sess = max(self.edt_sess, self.crtd_sess_id)  # Родитель был отредактирован
-        self.parent.save() # Сохраняем без проверки уникальности
+        self.parent.save()  # Сохраняем без проверки уникальности
 
         setattr(self, 'link_class', self.__class__.__name__.lower())  # Указание класса связи
         super().save(*args, **kwargs)
@@ -1331,11 +1330,11 @@ class Enterprise(HistoryTrackingMixin):
 
 class SystemUser(User):
     """Надстройка над базовым классом для добавление нужных функций"""
-    __password = None # Для хранения значения до обновления
+    __password = None  # Для хранения значения до обновления
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.__password = self.password # Запоминаем старое значение
+        self.__password = self.password  # Запоминаем старое значение
 
     @staticmethod
     def suggest(user, str_filter, int_limit, init_filter):
@@ -1351,9 +1350,10 @@ class SystemUser(User):
     @staticmethod
     def get_or_create_item(prop_dict):
         return SystemUser.objects.get_or_create(username=prop_dict['username'], defaults=prop_dict)
-    
+
     def save(self, *args, **kwargs):
-        if self.password != self.__password and hasattr(self, 'userprofile_id'): # Если пароль изменился - делаем отметку в профиле
+        if self.password != self.__password and hasattr(self,
+                                                        'userprofile_id'):  # Если пароль изменился - делаем отметку в профиле
             self.userprofile.set_password_changed(self.edt_sess)
         super(User, self).save(*args, **kwargs)
         self.__password = self.password
@@ -1385,7 +1385,8 @@ class SystemPermission(Permission):
 
 class DownloadCheckGroup(models.Model):
     """Группы контроля скачивания файлов"""
-    group_name = models.CharField(max_length=100, null=False, blank=False, verbose_name='Наименование группы контроля загрузок')
+    group_name = models.CharField(max_length=100, null=False, blank=False,
+                                  verbose_name='Наименование группы контроля загрузок')
     download_limit_day = models.IntegerField(null=False, default=0, verbose_name='Количество скачиваний в день')
     download_limit_month = models.IntegerField(null=False, default=0, verbose_name='Количество скачиваний в месяц')
     download_limit_year = models.IntegerField(null=False, default=0, verbose_name='Количество скачиваний в год')
@@ -1425,6 +1426,10 @@ class UserProfile(HistoryTrackingMixin):
     """Дополнительная информация о пользователе"""
     user = models.OneToOneField(SystemUser, on_delete=models.CASCADE, null=True, verbose_name='Логин')
     user_name = models.CharField(max_length=100, null=False, blank=False, verbose_name='Фамилия Имя Отчество')
+    fio = models.CharField(max_length=100, null=True, blank=True, verbose_name='Ф.И.О.',
+                           help_text='Вариант для отображения в отчетах')
+    email = models.CharField(max_length=50, null=True, blank=True, verbose_name='email',
+                             help_text='Адрес электронной почты')
     # styletable = models.CharField(max_length=15, null=True, blank=True, default='',
     #                               verbose_name='Наименование стиля для оформления интерфейса')
     taskable = models.BooleanField(default=False, null=True, blank=True,
@@ -1433,13 +1438,13 @@ class UserProfile(HistoryTrackingMixin):
     dashboard = models.CharField(max_length=25, null=True, blank=True, default='search',
                                  verbose_name='Дашборд по умолчанию',
                                  help_text='Дашборд, отображаемый пользователю после входа в систему')
-    password_expire = models.BooleanField(default=False, null=False, verbose_name='Периодическая смена пароля', 
+    password_expire = models.BooleanField(default=False, null=False, verbose_name='Периодическая смена пароля',
                                           help_text='Требовать периодическую смену пароля пользователем')
     password_changed = models.DateTimeField(auto_now_add=True, verbose_name='Дата изменения пароля')
     api_only = models.BooleanField(default=False, null=False, verbose_name="Только для доступа к API",
                                    help_text='Отметка пользователей, не имеющих права входа в основную Базальту')
     log_actions = models.BooleanField(default=False, null=False, verbose_name="Логировать действия пользователя",
-                                   help_text='Отметка пользователей, действия которых логируются')
+                                      help_text='Отметка пользователей, действия которых логируются')
     download_group = models.ForeignKey(DownloadCheckGroup, on_delete=models.SET_NULL, null=True, blank=True,
                                        verbose_name='Группа контроля загрузки', related_name='controlled_profiles')
 
@@ -1465,7 +1470,7 @@ class UserProfile(HistoryTrackingMixin):
         except ObjectDoesNotExist:
             return default_dashboard
         return default_dashboard
-    
+
     @staticmethod
     def check_password_expire(user):
         """Проверка истечения срока действия пароля пользователя"""
@@ -1476,7 +1481,6 @@ class UserProfile(HistoryTrackingMixin):
         except ObjectDoesNotExist:
             return True
         return False
-
 
     @staticmethod
     def get_or_create_item(prop_dict):
@@ -1495,12 +1499,12 @@ class UserProfile(HistoryTrackingMixin):
         return list(map(lambda x: dict(pk=x['pk'], value=x['user_name']), items.values('pk', 'user_name')))
 
     def is_password_date_expired(self):
-        if self.password_expire: # Если нужно контролировать срок действия пароля
-            lp = getattr(settings, 'PASSWORD_EXPIRE_PERIOD', 30) # Получаем срок жизни пароля из настроек
+        if self.password_expire:  # Если нужно контролировать срок действия пароля
+            lp = getattr(settings, 'PASSWORD_EXPIRE_PERIOD', 30)  # Получаем срок жизни пароля из настроек
             # Все хорошо, если пароль менялся позже чем установленный срок, иначе True
             return self.password_changed < dt.datetime.now() - dt.timedelta(days=lp)
         return False
-    
+
     def set_password_changed(self, edt_sess):
         """Фиксация факта смены пароля пользователя"""
         self.password_changed = dt.datetime.now()
@@ -1512,7 +1516,7 @@ class UserProfile(HistoryTrackingMixin):
         if self.dismissed or self.api_only:
             return False
         return True
-    
+
     def __str__(self):
         return self.user_name
 
@@ -1580,13 +1584,14 @@ class GenerateNumber(models.Model):
 
     def __str__(self):
         return f'{self.generator_name} ({self.div}) {self.current_number}'
-    
+
     def get_current_number(self):
         return self.current_number
 
     @classmethod
     def get_or_create_item(cls, prop_dict):
-        return GenerateNumber.objects.get_or_create(generator_name=prop_dict.get('generator_name', ''), div=prop_dict.get('div', ''),
+        return GenerateNumber.objects.get_or_create(generator_name=prop_dict.get('generator_name', ''),
+                                                    div=prop_dict.get('div', ''),
                                                     defaults=prop_dict)
 
     class Meta:
@@ -1649,7 +1654,7 @@ class Report(RightMixin):
     file_name = models.CharField(max_length=100, null=True, blank=True, verbose_name='Имя формируемого файла')
     only_format = models.CharField(max_length=4, null=True, blank=True, verbose_name='Единственный формат')
     report_type = models.CharField(max_length=15, null=False, default='report', choices=REPORTTYPECHOICES,
-                                  verbose_name='Тип отчета')
+                                   verbose_name='Тип отчета')
 
     def get_module_path(self):
         """Получение адреса расположения модуля"""
@@ -1771,16 +1776,16 @@ class ActionLog(models.Model):
     )
     action_link = models.CharField(max_length=255, null=False, verbose_name='Запрошенный адрес (ссылка)')
     action_type = models.CharField(max_length=1, null=False, default='C', choices=ACTIONTYPECHOICES,
-                                    verbose_name='Тип обращения')
-    session =  models.ForeignKey(to='UserSession', related_name='related_actions', null=False,
-                                    on_delete=models.DO_NOTHING, verbose_name='Идентификатор транзакции',
-                                    help_text='Сессия, выполнившая действие')
+                                   verbose_name='Тип обращения')
+    session = models.ForeignKey(to='UserSession', related_name='related_actions', null=False,
+                                on_delete=models.DO_NOTHING, verbose_name='Идентификатор транзакции',
+                                help_text='Сессия, выполнившая действие')
     action_datetime = models.DateTimeField(auto_now_add=True, null=False, verbose_name='Время выполнения',
-                                            help_text='Дата и время выполнения действия')
-    
+                                           help_text='Дата и время выполнения действия')
+
     def __str__(self):
         return f'{self.session} обратилась к {self.action_link} в {self.action_datetime}'
-    
+
     @staticmethod
     def log_action(action_type, action_link, session):
         """Запись информации в лог"""
@@ -1792,21 +1797,24 @@ class ActionLog(models.Model):
         """Подсчет количеств скачиваний профилем за год"""
         current_date = dt.datetime.now()
         start_date = dt.datetime(current_date.year, 1, 1)  # Первый день года
-        return ActionLog.objects.filter(session__user=profile.user, action_type='F', action_datetime__gte=start_date).count()
-    
+        return ActionLog.objects.filter(session__user=profile.user, action_type='F',
+                                        action_datetime__gte=start_date).count()
+
     @staticmethod
     def month_download_count(profile):
         """Подсчет количеств скачиваний профилем за месяц"""
         current_date = dt.datetime.now()
         start_date = dt.datetime(current_date.year, current_date.month, 1)  # Первый день месяца
-        return ActionLog.objects.filter(session__user=profile.user, action_type='F', action_datetime__gte=start_date).count()
-    
+        return ActionLog.objects.filter(session__user=profile.user, action_type='F',
+                                        action_datetime__gte=start_date).count()
+
     @staticmethod
     def day_download_count(profile):
         """Подсчет количеств скачиваний профилем за день"""
         current_date = dt.datetime.now()
         start_date = dt.datetime(current_date.year, current_date.month, current_date.day)  # Начало текущего дня
-        return ActionLog.objects.filter(session__user=profile.user, action_type='F', action_datetime__gte=start_date).count()
+        return ActionLog.objects.filter(session__user=profile.user, action_type='F',
+                                        action_datetime__gte=start_date).count()
 
     class Meta:
         ordering = ['-action_datetime']
@@ -1829,8 +1837,8 @@ def quantity(parent_id, child_id):
             cursor.execute('SELECT dbo.fn_quantity(%s, %s, %s) AS quantity', (parent_id, child_id, 1))
             return cursor.fetchone()[0]
 
-    
-def children(object_id, link_classes = ''):
+
+def children(object_id, link_classes=''):
     """Получение всех входящих рекурсивно"""
     with connection.cursor() as cursor:
         # Для разных баз данных разный способ вызова хранимых процедур
@@ -1840,4 +1848,3 @@ def children(object_id, link_classes = ''):
             # Не поддерживает именованные параметры (словари)
             cursor.execute('SELECT * FROM dbo.fn_linked_all(%s, %s, %s)', (object_id, 1, link_classes))
         return cursor.fetchall()
-

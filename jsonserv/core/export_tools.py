@@ -1,8 +1,10 @@
 # Функциональность для экспорта данных
-import json
+import logging
 from django.db import models
 from jsonserv.core.models_dispatcher import ModelsDispatcher
 from django.utils.formats import date_format
+
+logger = logging.getLogger('basalta')
 
 
 class JsonExport:
@@ -10,8 +12,7 @@ class JsonExport:
     # Поля, исключаемые из экспорта
     exclude_fields = ('id',
                       'crtd_sess', 'edt_sess', 'dlt_sess', 'link_ptr', 'link_class', 'entity_ptr', 'view_right',
-                      'edit_right',
-                      'value_right', 'rating')
+                      'edit_right', 'value_right', 'rating')
 
     def __init__(self):
         # TODO: сделать свойством класса
@@ -44,6 +45,7 @@ class JsonExport:
         if ref_id in all_item_ids:
             # Если объект с таким идентификатором ранее выгружался
             return None  # Останавливаемся и ничего не выгружаем
+        logger.info(f'Экспорт {ref_id}')
         # Добавляем идентификатор в список экспортированных
         all_item_ids.append(ref_id)
         all_items = list()  # Собранный список объектов

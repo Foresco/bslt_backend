@@ -52,5 +52,14 @@
       "list_value": "Сопроводительная записка",
       "is_default": false
     }
+  },
+  {
+    "model": "community.TaskType",
+    "pk": 7,
+    "fields": {
+      "order_num": 7,
+      "list_value": "Командировка",
+      "is_default": false
+    }
   }
 ]

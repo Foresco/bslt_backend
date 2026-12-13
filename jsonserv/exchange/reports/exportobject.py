@@ -9,11 +9,11 @@ from jsonserv.pdm.models import PartObject
 
 class ReportClass(BaseReportClass):
     file_name_json = "export.json"  # Имя файла с данными всегда одинаковое
-    file_name_json_path = get_temp_file_path(file_name_json)  # Путь к файлу с данными всегда одинаковое
+    file_name_json_path = get_temp_file_path(file_name_json)  # Путь к файлу с данными всегда одинаковый
 
     def prepare_report_file(self):
         """Основной метод формирования файла-отчета"""
-        row_id = self.request.GET.get('id', 0)  # Получаем идентификатор объекта из параметров
+        row_id = self.request.GET.get('object_id', 0)  # Получаем идентификатор объекта из параметров
         if row_id:
             obj = PartObject.objects.get(pk=row_id)
             if obj:
@@ -22,7 +22,7 @@ class ReportClass(BaseReportClass):
                 #  Формируем json-массив с данными
                 all_item_ids = list()  # Список для сбора выгруженных id
                 obj_json = obj.to_json(all_item_ids)
-                #  Выбираей из найденных объектов ссылки на файлы
+                #  Выбираем из найденных объектов ссылки на файлы
                 files_to_export = dict()
                 for i in obj_json:
                     if (i['model'] == 'DigitalFile'):

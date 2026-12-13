@@ -374,3 +374,4 @@ BEGIN
   RETURN a_counter;
 END $$
 ;
+

@@ -1,6 +1,4 @@
 # Команда импорта данных из json-файла
-
-import json
 import os.path
 
 from django.core.management.base import BaseCommand

@@ -678,3 +678,25 @@ INNER JOIN core_entity ceo ON (ceo.id = pp.origin_id) AND (ceo.dlt_sess > 0) -- 
 WHERE (ce.dlt_sess = 0)) a
 WHERE entity_ptr_id = pid
 AND pid IS NOT NULL;
+
+-- Вставка ролей разработчиков
+INSERT INTO pdm_designrole(subject_id, role_id, designer_id, crtd_sess_id, edt_sess, dlt_sess)
+SELECT a.child_id, 6, 51, 44500, 0, 0
+  FROM fn_linked_all(941740, 1, NULL) a
+  INNER JOIN pdm_partobject p ON (p.entity_ptr_id = a.child_id)
+  AND (p.part_type_id IN ('document', 'detail', 'assembly'))
+
+-- Замена подразделений
+-- Письма Letter
+UPDATE community_letter SET sender_id = 588313 WHERE sender_id = 92748
+AND EXISTS (SELECT 1 FROM core_entity e WHERE e.id = entity_ptr_id AND e.dlt_sess = 0);
+UPDATE community_letter SET receiver_id = 588313 WHERE receiver_id = 92748
+AND EXISTS (SELECT 1 FROM core_entity e WHERE e.id = entity_ptr_id AND e.dlt_sess = 0);
+-- Архивные документы ArcDocument
+UPDATE docarchive_arcdocument SET document_place_id = 588313 WHERE document_place_id = 92748
+AND EXISTS (SELECT 1 FROM core_entity e WHERE e.id = entity_ptr_id AND e.dlt_sess = 0);
+-- Выдачи Delivery
+UPDATE docarchive_delivery SET receiver_id = 588313 WHERE receiver_id = 92748 AND dlt_sess = 0;
+-- Связи
+UPDATE core_link SET parent_id = 588313 WHERE parent_id = 92748 AND dlt_sess = 0;
+UPDATE core_link SET child_id = 588313 WHERE child_id = 92748 AND dlt_sess = 0;

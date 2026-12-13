@@ -164,6 +164,7 @@ class TaskSerializerList(serializers.ModelSerializer):
     task_type = serializers.SlugRelatedField(read_only=True, slug_field='list_value')
     task_date = serializers.DateField(format="%d.%m.%Y")
     highlighted = serializers.BooleanField(source='is_expired')  # Необходимо, чтобы вычисляемое свойство отображалось
+    user_name = serializers.CharField(source='username')
 
     class Meta:
         model = Task
@@ -175,7 +176,8 @@ class TaskSerializerList(serializers.ModelSerializer):
             'task_theme',
             'income_number',
             'order_num',
-            'highlighted'
+            'highlighted',
+            'user_name'
         )
 
 

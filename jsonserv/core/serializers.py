@@ -10,6 +10,7 @@ from jsonserv.core.models_dispatcher import ModelsDispatcher
 
 class ConstField(serializers.Field):
     """Отображение поля с фиксированным значением"""
+
     def __init__(self, **kwargs):
         self.const_value = kwargs.get('const_value', '')  # Запоминаем фиксированное значение
         super().__init__()
@@ -122,7 +123,7 @@ class ClassificationSerializerDetailed(serializers.ModelSerializer):
             'group_code',
             'order_num',
             'group'
-            )
+        )
 
 
 class DownloadCheckGroupSerializer(serializers.ModelSerializer):
@@ -134,7 +135,7 @@ class DownloadCheckGroupSerializer(serializers.ModelSerializer):
             'download_limit_day',
             'download_limit_month',
             'download_limit_year'
-            )
+        )
 
 
 class ClassificationTreeSerializer(serializers.ModelSerializer):
@@ -411,7 +412,6 @@ class UserSerializerNoPwd(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    
     last_login = serializers.DateTimeField(format="%d.%m.%Y %H:%M:%S", required=False, read_only=True)
 
     class Meta:
@@ -435,7 +435,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class UserSerializerDetailed(serializers.ModelSerializer):
-    password = ConstField() # Выводим пустое значение в форме
+    password = ConstField()  # Выводим пустое значение в форме
 
     class Meta:
         model = User
@@ -456,7 +456,7 @@ class UserProfileSerializerDetailed(serializers.ModelSerializer):
 
     class Meta:
         model = UserProfile
-        fields = ('pk', 'user', 'user_name', 'dismissed', 'taskable', 'dashboard', 
+        fields = ('pk', 'user', 'user_name', 'dismissed', 'taskable', 'dashboard', 'fio', 'email',
                   'password_expire', 'password_changed', 'api_only', 'log_actions', 'download_group')
 
 
@@ -471,9 +471,9 @@ class UserProfileSerializerList(serializers.ModelSerializer):
 class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
-        fields = ('pk', 'user', 'user_name', 'dismissed', 'taskable', 'dashboard', 
+        fields = ('pk', 'user', 'user_name', 'dismissed', 'taskable', 'dashboard', 'fio', 'email',
                   'password_expire', 'api_only', 'log_actions', 'download_group',
-                   'edt_sess', 'crtd_sess', 'dlt_sess')
+                  'edt_sess', 'crtd_sess', 'dlt_sess')
 
 
 class UserProfileRefSerializer(serializers.ModelSerializer):

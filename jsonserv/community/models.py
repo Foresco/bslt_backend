@@ -57,6 +57,11 @@ class Task(Entity):
             deadline__lte=datetime.date.today().strftime("%Y-%m-%d")
         ).count() > 0 else False
 
+    @property
+    def username(self):
+        """Имя создавшего пользователя"""
+        return self.crtd_sess.user.username
+
     def get_caption(self):
         """Формирование понятной надписи для разных целей"""
         code = f'{self.income_number} ({self.code})' if self.income_number else self.code
